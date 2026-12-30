@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصتي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --gold: #d97706;
+      --border: #bfdbfe;
+      --danger: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1220;
+      --card: #111b2e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, .12);
+      --gold: #fbbf24;
+      --border: #1e293b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Text", "SF Pro Display", "IBM Plex Sans Arabic", "Geeza Pro", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 1.1s ease, color 1.1s ease, border-color 1.1s ease;
+    }
+    header, .folder-row, .group-card, .breadcrumb-bar, .notes-box, .empty-box, .modal, .drawer, .item-row, button, input, select, textarea {
+      transition: background-color 1.1s ease, color 1.1s ease, border-color 1.1s ease, box-shadow 1.1s ease;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .header-side { display: flex; align-items: center; gap: 6px; }
+    .brand {
+      font-size: 1.35rem; font-weight: 900; text-align: center;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .icon-pill {
+      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-weight: 800; font-size: .82rem; cursor: pointer;
+    }
+
+    button, input, select, textarea {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      background: var(--bg); color: var(--text); font-size: .92rem;
+    }
+    button { cursor: pointer; font-weight: 700; }
+    button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    button.gold { background: var(--gold); color: #111; border-color: transparent; }
+    button.danger { background: var(--danger); color: #fff; border-color: transparent; }
+
+    .container { max-width: 780px; margin: 16px auto; padding: 0 14px 32px; display: flex; flex-direction: column; gap: 14px; }
+    .search-box input { width: 100%; background: var(--card); }
+
+    /* شريط التنقل داخل الفولدر */
+    .breadcrumb-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+    }
+    .breadcrumb-title { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+    .home-btn { padding: 6px 10px; border-radius: 10px; background: var(--bg); }
+
+    /* قائمة الفولدرات العمودية كما في الفيديو */
+    .section-title { font-size: .95rem; font-weight: 800; color: var(--muted); margin: 2px 2px 6px; }
+    .folders-list { display: flex; flex-direction: column; gap: 10px; }
+    .folder-row {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; text-align: right; transition: .15s;
+    }
+    .folder-row:hover { border-color: var(--accent); }
+    .folder-icon-box {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; overflow: hidden;
+    }
+    .folder-icon-box img { width: 100%; height: 100%; object-fit: cover; }
+    .folder-meta { flex: 1; min-width: 0; }
+    .folder-name { font-weight: 800; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .folder-counts { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+    .folder-arrow { color: var(--muted); font-size: 1.15rem; font-weight: 800; }
+
+    /* أقسام المحتوى داخل الفولدر */
+    .group-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .item-row {
+      display: flex; align-items: center; gap: 12px;
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: var(--bg);
+    }
+    .item-thumb {
+      width: 78px; height: 78px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
+      background: #0f172a; display: flex; align-items: center; justify-content: center; color: #fff; position: relative;
+    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .item-thumb.locked img { filter: blur(10px) brightness(.7); }
+    .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .item-title { font-weight: 800; font-size: .96rem; }
+    .item-sub { font-size: .78rem; color: var(--muted); }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+    .empty-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 26px 16px; text-align: center;
+    }
+    .empty-box strong { display: block; font-size: 1.05rem; margin-bottom: 6px; }
+    .empty-box span { font-size: .88rem; color: var(--muted); }
+
+    /* مربع الملاحظات: العنوان فقط والمربع بدون أي إضافات */
+    .notes-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .notes-box textarea { width: 100%; min-height: 100px; resize: vertical; }
+
+    /* Drawer & Modals */
+    .drawer-backdrop, .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, .6); display: none; z-index: 60;
+    }
+    .drawer-backdrop.show { display: block; }
+    .modal-backdrop.show { display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: 260px; max-width: 85vw; height: 100vh;
+      background: var(--card); border-left: 1px solid var(--border); padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 680px; max-height: 88vh; overflow: auto; padding: 18px;
+    }
+    .admin-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--bg);
+    }
+    .err { color: var(--danger); font-size: .85rem; min-height: 18px; }
+    .pdf-text-layer span { position: absolute; transform-origin: 0% 0%; white-space: pre; cursor: text; }
+    .pdf-text-layer ::selection { background: rgba(37, 99, 235, 0.28); color: transparent; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-side">
+      <button class="icon-pill" id="menuBtn" type="button">☰</button>
+      <button class="icon-pill" id="themeBtn" type="button">🌙</button>
+      <button class="icon-pill" id="langBtn" type="button">EN</button>
+    </div>
+    <div class="brand" id="brandTitle" title="اضغط 5 مرات لفتح الإدارة">منصتي</div>
+    <div class="header-side">
+      <button class="gold" id="openPublishBtn" type="button" style="display:none;padding:7px 11px;font-size:.82rem">نشر</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>القائمة</strong>
+        <button id="closeDrawerBtn" type="button">✕</button>
+      </div>
+      <button type="button" data-filter="all">الكل</button>
+      <button type="button" data-filter="video">مقاطع الفيديو</button>
+      <button type="button" data-filter="pdf">ملفات PDF</button>
+      <div id="customNavButtons" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button type="button" id="adminVaultNavBtn" style="display:none;background:var(--gold);color:#111;border-color:transparent">🔒 خزنة المسؤول</button>
+    </aside>
+  </div>
+
+  <main class="container">
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="ابحث عن فولدر أو فيديو أو كتاب..." />
+    </div>
+
+
+
+    <div id="viewContainer"></div>
+
+    <section class="notes-box">
+      <strong id="notesLabel" style="text-align:center;display:block">اكتب ملاحظاتك</strong>
+      <textarea id="notesArea" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+      <div style="display:flex;justify-content:flex-start">
+        <button class="primary" id="publishNoteBtn" type="button" style="width:100%">نشر</button>
+      </div>
+      <div id="publishedNotesList" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+    </section>
+  </main>
+
+  <!-- بوابة الاسم الثلاثي -->
+  <div class="modal-backdrop" id="gateModal">
+    <div class="modal">
+      <h3 style="margin-top:0">اكتب اسمك الحقيقي لمتابعة الفيديوهات</h3>
+      <input id="fullNameInput" type="text" placeholder="اكتب اسمك الحقيقي الثلاثي (3 كلمات على الأقل)" style="width:100%;margin-bottom:8px" />
+      <div class="err" id="gateErr"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="cancelGateBtn" type="button">إلغاء</button>
+        <button class="primary" id="unlockBtn" type="button">فتح</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة النشر -->
+  <div class="modal-backdrop" id="publishModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">نشر ملف</h3>
+        <button id="closePublishBtn" type="button">إغلاق</button>
+      </div>
+      <div style="display:grid;gap:10px">
+        <input id="itemTitle" placeholder="عنوان الملف" />
+        <select id="itemFolderSelect"></select>
+        <input id="itemNewFolder" placeholder="أو اسم فولدر جديد (اختياري)" />
+        <select id="itemType">
+          <option value="video">فيديو</option>
+          <option value="pdf">كتاب PDF</option>
+        </select>
+        <select id="itemCustomTabSelect"></select>
+        <input id="itemFile" type="file" accept="video/*,application/pdf" />
+        <div class="err" id="publishErr"></div>
+        <button class="primary" id="publishSubmitBtn" type="button">نشر الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- المشغل -->
+  <div class="modal-backdrop" id="viewerModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 id="viewerTitle" style="margin:0"></h3>
+        <button id="closeViewerBtn" type="button">إغلاق</button>
+      </div>
+      <div id="viewerBody"></div>
+    </div>
+  </div>
+
+  <!-- خزنة المسؤول الخاصة -->
+  <div class="modal-backdrop" id="vaultModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">🔒 خزنة المسؤول الخاصة</h3>
+        <button id="closeVaultBtn" type="button">إغلاق</button>
+      </div>
+      <div style="display:grid;gap:10px;margin-bottom:12px">
+        <input id="vaultTitle" placeholder="عنوان الملف أو الملاحظة" />
+        <select id="vaultType">
+          <option value="pdf">كتاب PDF</option>
+          <option value="image">صورة</option>
+          <option value="video">مقطع فيديو</option>
+          <option value="word">ملف Word</option>
+          <option value="excel">ملف Excel</option>
+        </select>
+        <input id="vaultFile" type="file" accept=".pdf,image/*,video/*,.doc,.docx,.xls,.xlsx" />
+        <div class="err" id="vaultErr"></div>
+        <button class="primary" id="vaultUploadBtn" type="button">حفظ في الخزنة</button>
+      </div>
+      <div id="vaultList" style="display:grid;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- الإدارة -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">إدارة منصتي</h3>
+        <button id="closeAdminBtn" type="button">إغلاق</button>
+      </div>
+      <div id="pinStep">
+        <input id="pinInput" type="password" placeholder="رمز الإدارة (1234)" style="width:100%;margin-bottom:8px" />
+        <div class="err" id="pinErr"></div>
+        <button class="primary" id="pinBtn" type="button">دخول</button>
+      </div>
+      <div id="adminStep" style="display:none;gap:10px">
+        <div class="admin-row">
+          <strong>وضع النشر مفعل</strong>
+          <div style="display:flex;gap:6px">
+            <button class="gold" id="adminPublishBtn" type="button">نشر ملف</button>
+            <button id="exitAdminBtn" type="button">خروج</button>
+          </div>
+        </div>
+        <div class="admin-row" style="flex-direction:column;align-items:stretch">
+          <strong>خانات القائمة الرئيسية (تظهر للزائر — للمسؤول فقط):</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <input id="newCustomTabName" placeholder="اسم الخانة الجديدة (مثال: شروحات الوورد)" style="flex:1;min-width:160px" />
+            <button class="primary" id="createCustomTabBtn" type="button">إضافة خانة</button>
+          </div>
+          <div id="adminCustomTabsList" style="display:grid;gap:6px"></div>
+        </div>
+        <div class="admin-row" style="flex-direction:column;align-items:stretch">
+          <strong>تغيير رمز الدخول للإدارة:</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <input id="newAdminPinInput" type="password" placeholder="الرمز الجديد (4 أرقام أو أكثر)" style="flex:1;min-width:160px" />
+            <button class="primary" id="saveAdminPinBtn" type="button">حفظ الرمز</button>
+          </div>
+          <div id="adminPinMsg" style="font-size:.82rem;color:var(--accent);font-weight:700;min-height:18px"></div>
+        </div>
+        <div class="admin-row" style="flex-direction:column;align-items:stretch">
+          <strong>إدارة الفولدرات:</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <input id="newFolderName" placeholder="اسم فولدر جديد" style="flex:1;min-width:160px" />
+            <button class="primary" id="createFolderBtn" type="button">إضافة</button>
+          </div>
+          <div id="adminFoldersList" style="display:grid;gap:6px"></div>
+        </div>
+        <div class="admin-row" style="flex-direction:column;align-items:stretch">
+          <strong>الملاحظات (مسح من المسؤول فقط):</strong>
+          <button class="danger" id="adminClearNotesBtn" type="button">مسح الملاحظات</button>
+        </div>
+        <div id="adminItemsList" style="display:grid;gap:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = "minasati_folders_db";
+    const DB_STORE = "files";
+    const STATE_KEY = "minasati_folders_state_v1";
+    const objectUrls = new Map();
+
+    function openDB() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(DB_STORE)) r.result.createObjectStore(DB_STORE); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function saveBlob(k, b) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).put(b, k);
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function getBlob(k) {
+      const db = await openDB();
+      return new Promise((res) => {
+        const tx = db.transaction(DB_STORE, "readonly");
+        const r = tx.objectStore(DB_STORE).get(k);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      });
+    }
+    async function deleteBlob(k) {
+      const db = await openDB();
+      return new Promise((res) => {
+        const tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).delete(k);
+        tx.oncomplete = res; tx.onerror = res;
+      });
+    }
+
+    const defaultState = {
+      adminPin: "1234",
+      folders: ["Word program", "شرح اساسيات برنامج الوورد", "EXCEL PROGRAM"],
+      folderCovers: {},
+      currentFolder: null, // null = عرض قائمة الفولدرات؛ "" = بدون فولدر (عام)
+      typeFilter: "all",
+      search: "",
+      visitorName: "",
+      notes: "",
+      publishedNotes: [],
+      items: [],
+      customNavTabs: [],
+      adminVault: []
+    };
+
+    let state = loadState();
+    let isPublisher = false;
+    let pendingItemId = null;
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+        return raw ? { ...defaultState, ...raw } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    }
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function hasThreePartName(n) {
+      const p = String(n || "").trim().split(/\s+/).filter(Boolean);
+      return p.length >= 3;
+    }
+    function getFolders() {
+      return [...new Set([...state.folders, ...state.items.map(i => i.folder).filter(Boolean)])];
+    }
+
+    async function getUrl(key) {
+      if (!key) return "";
+      if (objectUrls.has(key)) return objectUrls.get(key);
+      const blob = await getBlob(key);
+      if (!blob) return "";
+      const u = URL.createObjectURL(blob);
+      objectUrls.set(key, u);
+      return u;
+    }
+
+
+    async function captureFirstFrame(videoSrcOrFile) {
+      return new Promise((resolve) => {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        let objectUrl = null;
+        if (videoSrcOrFile instanceof Blob) {
+          objectUrl = URL.createObjectURL(videoSrcOrFile);
+          video.src = objectUrl;
+        } else {
+          video.src = videoSrcOrFile;
+        }
+        const cleanup = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
+        video.onloadeddata = () => {
+          try {
+            video.currentTime = Math.min(0.1, (video.duration || 0) / 2 || 0);
+          } catch {
+            draw();
+          }
+        };
+        video.onseeked = draw;
+        video.onerror = () => { cleanup(); resolve(""); };
+        function draw() {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth || 320;
+            canvas.height = video.videoHeight || 180;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            cleanup();
+            resolve(dataUrl);
+          } catch {
+            cleanup();
+            resolve("");
+          }
+        }
+      });
+    }
+
+    async function ensureVideoThumbnails(items) {
+      for (const i of items) {
+        if (i.type !== "video" || i.thumbDataUrl || !i.fileKey) continue;
+        const url = await getUrl(i.fileKey);
+        if (!url) continue;
+        const frame = await captureFirstFrame(url);
+        if (!frame) continue;
+        i.thumbDataUrl = frame;
+        saveState();
+        const el = document.getElementById("vthumb-" + i.id);
+        if (el) el.innerHTML = `<img src="${frame}" alt="${esc(i.title)}" />`;
+      }
+    }
+
+
+    const PDF_CDN_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_CDN_BASE + "pdf.worker.min.js";
+    }
+
+    function openPdfDocument(data) {
+      return pdfjsLib.getDocument({
+        data,
+        cMapUrl: PDF_CDN_BASE + "cmaps/",
+        cMapPacked: true,
+        standardFontDataUrl: PDF_CDN_BASE + "standard_fonts/",
+        useSystemFonts: false,
+        disableFontFace: false,
+        isEvalSupported: false
+      }).promise;
+    }
+
+    async function capturePdfFirstPage(blobOrUrl) {
+      if (!window.pdfjsLib) return "";
+      try {
+        const data = blobOrUrl instanceof Blob ? await blobOrUrl.arrayBuffer() : await fetch(blobOrUrl).then(r => r.arrayBuffer());
+        const pdf = await openPdfDocument(data);
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 0.7 });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        return canvas.toDataURL("image/jpeg", 0.85);
+      } catch {
+        return "";
+      }
+    }
+
+    async function ensurePdfThumbnails(items) {
+      for (const i of items) {
+        if (i.type !== "pdf" || i.thumbDataUrl || !i.fileKey) continue;
+        const blob = await getBlob(i.fileKey);
+        if (!blob) continue;
+        const thumb = await capturePdfFirstPage(blob);
+        if (!thumb) continue;
+        i.thumbDataUrl = thumb;
+        saveState();
+        const el = document.getElementById("pthumb-" + i.id);
+        if (el) el.innerHTML = `<img src="${thumb}" alt="${esc(i.title)}" />`;
+      }
+    }
+
+    const activePdfUrls = new Set();
+
+    async function renderPdfReader(blob, containerEl, item) {
+      containerEl.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-weight:800">جاري فتح الكتاب...</div>`;
+
+      try {
+        if (!window.pdfjsLib) throw new Error("pdfjs missing");
+        const data = await blob.arrayBuffer();
+        const pdf = await openPdfDocument(data);
+        const pagesWrap = document.createElement("div");
+        pagesWrap.style.cssText = "display:flex;flex-direction:column;gap:14px;max-height:78vh;overflow-y:auto;padding:4px";
+        containerEl.innerHTML = "";
+        containerEl.appendChild(pagesWrap);
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let renderedAny = false;
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const unscaled = page.getViewport({ scale: 1 });
+          const availW = Math.max((pagesWrap.clientWidth || 600) - 8, 260);
+          const scale = availW / unscaled.width;
+          const vp = page.getViewport({ scale: scale * dpr });
+          const cssVp = page.getViewport({ scale });
+          const ratio = (unscaled.height && unscaled.width) ? (unscaled.height / unscaled.width) : 1.414;
+
+          const pageCard = document.createElement("div");
+          pageCard.style.cssText = `position:relative;width:100%;height:${Math.round(availW * ratio)}px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--border);box-shadow:0 2px 10px rgba(15,23,42,.08);flex-shrink:0`;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;background:#fff";
+          pageCard.appendChild(canvas);
+
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+          if (typeof pdfjsLib.renderTextLayer === "function") {
+            try {
+              const textContent = await page.getTextContent();
+              const textLayerDiv = document.createElement("div");
+              textLayerDiv.className = "pdf-text-layer";
+              textLayerDiv.style.cssText = `position:absolute;inset:0;overflow:hidden;opacity:0.01;color:transparent;user-select:text;-webkit-user-select:text;pointer-events:auto;direction:rtl`;
+              pageCard.appendChild(textLayerDiv);
+              const task = pdfjsLib.renderTextLayer({
+                textContentSource: textContent,
+                container: textLayerDiv,
+                viewport: cssVp,
+                textDivs: []
+              });
+              if (task && task.promise) await task.promise;
+            } catch {}
+          }
+
+          pagesWrap.appendChild(pageCard);
+          renderedAny = true;
+        }
+
+        if (renderedAny) return;
+      } catch {}
+
+      const pdfUrl = URL.createObjectURL(blob);
+      activePdfUrls.add(pdfUrl);
+      const safeTitle = esc(item && item.title ? item.title : "ملف PDF");
+      containerEl.innerHTML = `<object data="${pdfUrl}#view=FitH&toolbar=0&navpanes=0" type="application/pdf" title="${safeTitle}" style="width:100%;height:78vh;border:0;border-radius:12px;background:#fff;display:block"></object>`;
+    }
+
+    function renderView() {
+      const q = state.search.trim().toLowerCase();
+      const container = document.getElementById("viewContainer");
+
+      // وضع البحث العام داخل كل العناصر
+      if (q) {
+        const matches = state.items.filter(i => i.title.toLowerCase().includes(q) || (i.folder || "").toLowerCase().includes(q));
+        container.innerHTML = renderItemsSections(matches);
+        ensureVideoThumbnails(matches);
+        ensurePdfThumbnails(matches);
+        return;
+      }
+
+      // فلتر خانة مخصصة أضافها المسؤول في القائمة الرئيسية
+      if (state.typeFilter && state.typeFilter.startsWith("custom:")) {
+        const tabId = state.typeFilter.slice(7);
+        const tabObj = (state.customNavTabs || []).find(t => t.id === tabId);
+        const tabItems = state.items.filter(i => i.customTab === tabId);
+        const topBar = `<div class="breadcrumb-bar"><div class="breadcrumb-title"><button class="home-btn" type="button" onclick="setTypeFilter('all')">‹</button><span>${esc(tabObj ? tabObj.name : "خانة مخصصة")}</span></div><button class="home-btn" type="button" onclick="setTypeFilter('all')">🏠</button></div>`;
+        if (!tabItems.length) {
+          container.innerHTML = topBar + `<div class="empty-box"><strong>لا يوجد محتوى هنا حالياً</strong><span>لم يتم نشر أي عناصر في هذه الخانة بعد.</span></div>`;
+          return;
+        }
+        container.innerHTML = topBar + renderItemsSections(tabItems, true);
+        ensureVideoThumbnails(tabItems);
+        ensurePdfThumbnails(tabItems);
+        return;
+      }
+
+      // فلتر "مقاطع الفيديو": يظهر كل المقاطع المنشورة في الموقع بغض النظر عن الفولدر
+      if (state.typeFilter === "video") {
+        const videos = state.items.filter(i => i.type === "video");
+        container.innerHTML = renderItemsSections(videos);
+        ensureVideoThumbnails(videos);
+        return;
+      }
+
+      // فلتر "ملفات PDF": يظهر كل كتب PDF المنشورة في الموقع بغض النظر عن الفولدر
+      if (state.typeFilter === "pdf") {
+        const pdfs = state.items.filter(i => i.type === "pdf");
+        container.innerHTML = renderItemsSections(pdfs);
+        ensurePdfThumbnails(pdfs);
+        return;
+      }
+
+      // القائمة الرئيسية "الكل": تشمل الفولدرات + كل المقاطع وكتب PDF المنشورة
+      if (state.currentFolder !== null) {
+        const folderItems = state.items.filter(i => (i.folder || "") === state.currentFolder);
+        let topBar = `<div class="breadcrumb-bar"><div class="breadcrumb-title"><button class="home-btn" type="button" onclick="openFolder(null)">‹</button><span>${esc(state.currentFolder || "عام (بدون فولدر)")}</span></div><button class="home-btn" type="button" onclick="openFolder(null)">🏠</button></div>`;
+        if (!folderItems.length) {
+          container.innerHTML = topBar + `<div class="empty-box"><strong>لا يوجد محتوى هنا حالياً</strong><span>لم يتم نشر أي مقاطع أو ملفات PDF في هذا الفولدر بعد.</span></div>`;
+          return;
+        }
+        container.innerHTML = topBar + renderItemsSections(folderItems);
+        ensureVideoThumbnails(folderItems);
+        ensurePdfThumbnails(folderItems);
+        return;
+      }
+
+      const folders = getFolders();
+      const generalItems = state.items.filter(i => !i.folder);
+      const rows = folders.map(f => {
+        const fItems = state.items.filter(i => i.folder === f);
+        const vCount = fItems.filter(i => i.type === "video").length;
+        const pCount = fItems.filter(i => i.type === "pdf").length;
+        return `
+          <button class="folder-row" type="button" onclick="openFolder('${esc(f).replace(/'/g,"\'")}')">
+            <div class="folder-icon-box">${state.folderCovers && state.folderCovers[f] ? `<img src="${state.folderCovers[f]}" alt="${esc(f)}" />` : "📁"}</div>
+            <div class="folder-meta">
+              <div class="folder-name">${esc(f)}</div>
+              <div class="folder-counts">${vCount} فيديو • ${pCount} PDF</div>
+            </div>
+            <span class="folder-arrow">‹</span>
+          </button>
+        `;
+      });
+
+      if (generalItems.length > 0 || isPublisher) {
+        rows.push(`
+          <button class="folder-row" type="button" onclick="openFolder('')">
+            <div class="folder-icon-box">🌐</div>
+            <div class="folder-meta">
+              <div class="folder-name">عام (بدون فولدر)</div>
+              <div class="folder-counts">${generalItems.filter(i=>i.type==="video").length} فيديو • ${generalItems.filter(i=>i.type==="pdf").length} PDF</div>
+            </div>
+            <span class="folder-arrow">‹</span>
+          </button>
+        `);
+      }
+
+      // في "الكل": عرض الفولدرات أولاً ثم كل المقاطع وملفات PDF المنشورة مباشرة تحتها
+      let allHtml = `<div class="folders-list">${rows.join("")}</div>`;
+      if (state.items.length > 0) {
+        allHtml += `<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">${renderItemsSections(state.items)}</div>`;
+      }
+      container.innerHTML = allHtml;
+      ensureVideoThumbnails(state.items);
+      ensurePdfThumbnails(state.items);
+    }
+
+    function renderItemsSections(items, showAllTypes = false) {
+      const unlocked = hasThreePartName(state.visitorName);
+      const allowPdf = showAllTypes || state.typeFilter === "all" || state.typeFilter === "pdf";
+      const allowVideo = showAllTypes || state.typeFilter === "all" || state.typeFilter === "video";
+      const pdfs = items.filter(i => i.type === "pdf" && allowPdf);
+      const videos = items.filter(i => i.type === "video" && allowVideo);
+
+      let html = "";
+      if (pdfs.length) {
+        html += `<div class="group-card"><div class="section-title">ملفات PDF المنشورة</div>` + pdfs.map(i => {
+          const thumbHtml = i.thumbDataUrl
+            ? `<img src="${i.thumbDataUrl}" alt="${esc(i.title)}" />`
+            : `<span style="font-weight:900">PDF</span>`;
+          return `
+            <div class="item-row" style="cursor:pointer" onclick="openItem('${i.id}')">
+              <div class="item-thumb" id="pthumb-${i.id}" style="background:#fee2e2;color:#dc2626">${thumbHtml}</div>
+              <div class="item-body">
+                <div class="item-title">${esc(i.title)}</div>
+                <div class="item-sub">${esc(i.folder || "عام")} • 👁 ${i.views || 0}</div>
+                <div class="item-actions">
+                  <button class="primary" type="button" onclick="event.stopPropagation();openItem('${i.id}')">قراءة</button>
+                  <button type="button" onclick="event.stopPropagation();downloadItem('${i.id}')">تحميل</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      if (videos.length) {
+        html += `<div class="group-card"><div class="section-title">مقاطع الفيديو المنشورة</div>` + videos.map((i, idx) => {
+          const locked = !unlocked;
+          const thumbHtml = i.thumbDataUrl
+            ? `<img src="${i.thumbDataUrl}" alt="${esc(i.title)}" />`
+            : `<span style="font-size:1.4rem">🎬</span>`;
+          const nameUnder = unlocked
+            ? `<div class="item-sub" style="color:var(--accent);font-weight:800;margin-top:4px">الاسم: ${esc(state.visitorName)}</div>`
+            : (idx === 0
+              ? `<div onclick="event.stopPropagation()" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+                  <input id="firstVideoNameInput" type="text" placeholder="اكتب اسمك الحقيقي..." style="flex:1;min-width:140px;padding:7px 10px;font-size:.84rem" onkeydown="if(event.key==='Enter')saveFirstVideoName()" />
+                  <button class="primary" type="button" style="padding:7px 12px;font-size:.84rem" onclick="saveFirstVideoName()">حفظ</button>
+                 </div>
+                 <div class="err" id="firstVideoNameErr" style="min-height:0;font-size:.78rem"></div>`
+              : `<div class="item-sub" style="color:var(--danger);font-weight:700">مقفل — اكتب اسمك الحقيقي في المقطع الأول</div>`);
+          return `
+            <div class="item-row" style="cursor:${locked ? "default" : "pointer"}" onclick="openItem('${i.id}', ${idx})">
+              <div class="item-thumb ${locked ? "locked" : ""}" id="vthumb-${i.id}">${thumbHtml}</div>
+              <div class="item-body">
+                <div class="item-title">#${idx + 1} ${esc(i.title)}</div>
+                <div class="item-sub">${esc(i.folder || "عام")} • ${i.views || 0} مشاهدة</div>
+                ${nameUnder}
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      if (!html) {
+        return `<div class="empty-box"><strong>لا يوجد محتوى هنا حالياً</strong><span>لا توجد عناصر مطابقة للفلتر الحالي.</span></div>`;
+      }
+      return html;
+    }
+
+    function openFolder(name) {
+      state.currentFolder = name;
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      saveState();
+      renderView();
+    }
+    
+
+    async function openItem(id, videoIndex = 0) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      if (item.type === "video" && !hasThreePartName(state.visitorName)) {
+        pendingItemId = id;
+        document.getElementById("gateErr").textContent = "اكتب اسمك الحقيقي (3 كلمات على الأقل) لفتح جميع الفيديوهات.";
+        document.getElementById("gateModal").classList.add("show");
+        return;
+      }
+      const blob = await getBlob(item.fileKey);
+      if (!blob) {
+        document.getElementById("viewerTitle").textContent = item.title;
+        document.getElementById("viewerBody").innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-weight:700">الملف غير متوفر في التخزين المحلي على هذا الجهاز. أعد رفعه من لوحة النشر.</div>`;
+        document.getElementById("viewerModal").classList.add("show");
+        return;
+      }
+      item.views = (item.views || 0) + 1;
+      saveState();
+      renderView();
+
+      document.getElementById("viewerTitle").textContent = item.title;
+      const bodyEl = document.getElementById("viewerBody");
+      document.getElementById("viewerModal").classList.add("show");
+      if (item.type === "pdf") {
+        await renderPdfReader(blob, bodyEl, item);
+      } else {
+        const url = await getUrl(item.fileKey);
+        bodyEl.innerHTML = `<video src="${url}" controls autoplay style="width:100%;border-radius:12px;max-height:65vh"></video>`;
+      }
+    }
+
+    async function downloadItem(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const url = await getUrl(item.fileKey);
+      if (!url) return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = item.fileName || (item.title + ".pdf");
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function saveFirstVideoName() {
+      const inp = document.getElementById("firstVideoNameInput");
+      const err = document.getElementById("firstVideoNameErr");
+      const v = (inp ? inp.value : "").trim();
+      if (!hasThreePartName(v)) {
+        if (err) err.textContent = "اكتب اسمك الحقيقي (3 كلمات على الأقل).";
+        return;
+      }
+      state.visitorName = v;
+      saveState();
+      renderView();
+    }
+
+    // بوابة الاسم الثلاثي
+    document.getElementById("unlockBtn").onclick = () => {
+      const v = document.getElementById("fullNameInput").value.trim();
+      if (!hasThreePartName(v)) {
+        document.getElementById("gateErr").textContent = "اكتب اسمك الثلاثي (3 كلمات على الأقل).";
+        return;
+      }
+      state.visitorName = v;
+      saveState();
+      document.getElementById("gateModal").classList.remove("show");
+      renderView();
+      if (pendingItemId) { const id = pendingItemId; pendingItemId = null; openItem(id); }
+    };
+    document.getElementById("cancelGateBtn").onclick = () => { pendingItemId = null; document.getElementById("gateModal").classList.remove("show"); };
+
+    // النشر مع اختيار الفولدر المفتوح تلقائياً
+    function openPublishModal() {
+      if (!isPublisher) return;
+      const sel = document.getElementById("itemFolderSelect");
+      const folders = getFolders();
+      sel.innerHTML = `<option value="">عام (بدون فولدر)</option>` + folders.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+      if (state.currentFolder && state.currentFolder !== "") {
+        sel.value = state.currentFolder;
+      } else {
+        sel.value = "";
+      }
+      const tabSel = document.getElementById("itemCustomTabSelect");
+      const tabs = Array.isArray(state.customNavTabs) ? state.customNavTabs : [];
+      tabSel.innerHTML = `<option value="">بدون خانة إضافية</option>` + tabs.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+      if (state.typeFilter && state.typeFilter.startsWith("custom:")) {
+        tabSel.value = state.typeFilter.slice(7);
+      } else {
+        tabSel.value = "";
+      }
+      document.getElementById("itemNewFolder").value = "";
+      document.getElementById("publishErr").textContent = "";
+      document.getElementById("publishModal").classList.add("show");
+    }
+    document.getElementById("openPublishBtn").onclick = openPublishModal;
+    document.getElementById("adminPublishBtn").onclick = () => { document.getElementById("adminModal").classList.remove("show"); openPublishModal(); };
+    document.getElementById("closePublishBtn").onclick = () => document.getElementById("publishModal").classList.remove("show");
+
+    document.getElementById("publishSubmitBtn").onclick = async () => {
+      const title = document.getElementById("itemTitle").value.trim();
+      const newFolder = document.getElementById("itemNewFolder").value.trim();
+      const folder = newFolder || document.getElementById("itemFolderSelect").value;
+      const type = document.getElementById("itemType").value;
+      const file = document.getElementById("itemFile").files[0];
+      const err = document.getElementById("publishErr");
+      if (!title) return (err.textContent = "اكتب العنوان.");
+      if (!file) return (err.textContent = "اختر ملفاً.");
+
+      const id = "m_" + Date.now();
+      const fileKey = "f_" + id;
+      await saveBlob(fileKey, file);
+      const thumbDataUrl = type === "video" ? await captureFirstFrame(file) : (type === "pdf" ? await capturePdfFirstPage(file) : "");
+      if (folder && !state.folders.includes(folder)) state.folders.push(folder);
+      const customTab = document.getElementById("itemCustomTabSelect").value || "";
+      state.items.unshift({ id, title, folder, customTab, type, fileKey, fileName: file.name, views: 0, thumbDataUrl });
+      state.currentFolder = folder || "";
+      saveState();
+      document.getElementById("publishModal").classList.remove("show");
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemFile").value = "";
+      renderView();
+    };
+
+    // الإدارة (5 نقرات على منصتي)
+    let taps = 0, tapTimer = null;
+    document.getElementById("brandTitle").onclick = () => {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => taps = 0, 1800);
+      if (taps >= 5) {
+        taps = 0;
+        document.getElementById("pinStep").style.display = "block";
+        document.getElementById("adminStep").style.display = "none";
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinErr").textContent = "";
+        document.getElementById("adminModal").classList.add("show");
+      }
+    };
+    document.getElementById("pinBtn").onclick = () => {
+      if (document.getElementById("pinInput").value.trim() === state.adminPin) {
+        isPublisher = true;
+        document.getElementById("openPublishBtn").style.display = "inline-flex";
+        document.getElementById("adminVaultNavBtn").style.display = "block";
+        document.getElementById("pinStep").style.display = "none";
+        document.getElementById("adminStep").style.display = "grid";
+        renderAdmin();
+        renderView();
+        renderPublishedNotes();
+
+    // خزنة المسؤول الخاصة (كتب، صور، مقاطع، وورد، إكسل)
+    if (!Array.isArray(state.adminVault)) state.adminVault = [];
+    const vaultModal = document.getElementById("vaultModal");
+    document.getElementById("adminVaultNavBtn").onclick = () => {
+      if (!isPublisher) return;
+      document.getElementById("drawerBackdrop").classList.remove("show");
+      renderVault();
+      vaultModal.classList.add("show");
+    };
+    document.getElementById("closeVaultBtn").onclick = () => vaultModal.classList.remove("show");
+
+    function vaultIcon(type) {
+      return ({ pdf: "📕", image: "🖼️", video: "🎬", word: "📘", excel: "📗" }[type] || "📁");
+    }
+
+    function renderVault() {
+      const list = document.getElementById("vaultList");
+      if (!state.adminVault.length) {
+        list.innerHTML = `<div class="empty-box"><strong>الخزنة فارغة</strong><span>أضف كتب أو صور أو مقاطع أو ملفات وورد وإكسل.</span></div>`;
+        return;
+      }
+      list.innerHTML = state.adminVault.map(v => `
+        <div class="admin-row">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800">${vaultIcon(v.type)} ${esc(v.title)}</div>
+            <div class="item-sub">${esc(v.fileName || v.type)}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" onclick="openVaultItem('${v.id}')">فتح</button>
+            <button class="danger" type="button" onclick="deleteVaultItem('${v.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("vaultUploadBtn").onclick = async () => {
+      if (!isPublisher) return;
+      const title = document.getElementById("vaultTitle").value.trim();
+      const type = document.getElementById("vaultType").value;
+      const file = document.getElementById("vaultFile").files[0];
+      const err = document.getElementById("vaultErr");
+      if (!title) return (err.textContent = "اكتب عنواناً.");
+      if (!file) return (err.textContent = "اختر ملفاً.");
+      const id = "v_" + Date.now();
+      const fileKey = "vf_" + id;
+      await saveBlob(fileKey, file);
+      state.adminVault.unshift({ id, title, type, fileKey, fileName: file.name });
+      saveState();
+      document.getElementById("vaultTitle").value = "";
+      document.getElementById("vaultFile").value = "";
+      err.textContent = "";
+      renderVault();
+    };
+
+    async function openVaultItem(id) {
+      if (!isPublisher) return;
+      const v = state.adminVault.find(x => x.id === id);
+      if (!v) return;
+      const blob = await getBlob(v.fileKey);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      activePdfUrls.add(url);
+      document.getElementById("viewerTitle").textContent = v.title;
+      const bodyEl = document.getElementById("viewerBody");
+      if (v.type === "image") {
+        bodyEl.innerHTML = `<img src="${url}" style="width:100%;border-radius:12px;max-height:70vh;object-fit:contain" />`;
+      } else if (v.type === "video") {
+        bodyEl.innerHTML = `<video src="${url}" controls autoplay style="width:100%;border-radius:12px;max-height:70vh"></video>`;
+      } else if (v.type === "pdf") {
+        await renderPdfReader(blob, bodyEl, v);
+      } else {
+        bodyEl.innerHTML = `<div style="padding:18px;text-align:center"><p style="font-weight:800">${esc(v.fileName || v.title)}</p><a href="${url}" download="${esc(v.fileName || v.title)}" style="display:inline-block;padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700">تحميل الملف</a></div>`;
+      }
+      document.getElementById("viewerModal").classList.add("show");
+    }
+
+    async function deleteVaultItem(id) {
+      if (!isPublisher) return;
+      const v = state.adminVault.find(x => x.id === id);
+      if (v && v.fileKey) await deleteBlob(v.fileKey);
+      state.adminVault = state.adminVault.filter(x => x.id !== id);
+      saveState();
+      renderVault();
+    }
+
+      } else {
+        document.getElementById("pinErr").textContent = "الرمز غير صحيح";
+      }
+    };
+    document.getElementById("exitAdminBtn").onclick = () => {
+      isPublisher = false;
+      document.getElementById("openPublishBtn").style.display = "none";
+      document.getElementById("adminVaultNavBtn").style.display = "none";
+      document.getElementById("adminModal").classList.remove("show");
+      renderView();
+      renderPublishedNotes();
+    };
+    document.getElementById("closeAdminBtn").onclick = () => document.getElementById("adminModal").classList.remove("show");
+    document.getElementById("createFolderBtn").onclick = () => {
+      const n = document.getElementById("newFolderName").value.trim();
+      if (!n) return;
+      if (!state.folders.includes(n)) state.folders.push(n);
+      document.getElementById("newFolderName").value = "";
+      saveState();
+      renderAdmin();
+      renderView();
+    };
+    function renderAdmin() {
+      document.getElementById("adminFoldersList").innerHTML = getFolders().map((f, idx) => {
+        const safeF = esc(f).replace(/'/g, "\\'");
+        const hasCover = state.folderCovers && state.folderCovers[f];
+        const preview = hasCover
+          ? `<img src="${state.folderCovers[f]}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;border:1px solid var(--border)" />`
+          : `<span>📁</span>`;
+        return `
+          <div class="admin-row">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              ${preview}
+              <span style="font-weight:700">${esc(f)}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <label style="cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:var(--card);font-size:.8rem;font-weight:700">
+                صورة
+                <input type="file" accept="image/*" style="display:none" onchange="uploadFolderCover('${safeF}', this)" />
+              </label>
+              ${hasCover ? `<button type="button" style="padding:6px 10px;font-size:.8rem" onclick="removeFolderCover('${safeF}')">إزالة الصورة</button>` : ""}
+              <button class="danger" type="button" style="padding:6px 10px;font-size:.8rem" onclick="deleteFolder('${safeF}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("adminItemsList").innerHTML = "<strong>الملفات:</strong>" + state.items.map(i => `
+        <div class="admin-row">
+          <span>${i.type === "video" ? "🎬" : "📄"} ${esc(i.title)} (${esc(i.folder || "عام")}${i.customTab ? " • " + esc((state.customNavTabs.find(t=>t.id===i.customTab)||{}).name || "") : ""})</span>
+          <button class="danger" type="button" onclick="deleteItem('${i.id}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function uploadFolderCover(folderName, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 240;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          if (!state.folderCovers || typeof state.folderCovers !== "object") state.folderCovers = {};
+          state.folderCovers[folderName] = canvas.toDataURL("image/jpeg", 0.82);
+          saveState();
+          renderAdmin();
+          renderView();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeFolderCover(folderName) {
+      if (state.folderCovers && state.folderCovers[folderName]) {
+        delete state.folderCovers[folderName];
+        saveState();
+        renderAdmin();
+        renderView();
+      }
+    }
+
+    async function deleteFolder(name) {
+      state.folders = state.folders.filter(f => f !== name);
+      if (state.folderCovers && state.folderCovers[name]) delete state.folderCovers[name];
+      state.items = state.items.map(i => i.folder === name ? { ...i, folder: "" } : i);
+      if (state.currentFolder === name) state.currentFolder = null;
+      saveState(); renderAdmin(); renderView();
+    }
+    async function deleteItem(id) {
+      const item = state.items.find(i => i.id === id);
+      if (item && item.fileKey) await deleteBlob(item.fileKey);
+      state.items = state.items.filter(i => i.id !== id);
+      saveState(); renderAdmin(); renderView();
+    }
+
+    // الملاحظات: كتابة ثم زر نشر؛ الملاحظات المنشورة لا يستطيع الزائر مسحها أو تعديلها
+    const notesArea = document.getElementById("notesArea");
+    const publishNoteBtn = document.getElementById("publishNoteBtn");
+    const publishedNotesList = document.getElementById("publishedNotesList");
+
+    if (!Array.isArray(state.publishedNotes)) state.publishedNotes = [];
+    if (!state.folderCovers || typeof state.folderCovers !== "object") state.folderCovers = {};
+    if (state.notes && state.notes.trim() && !state.publishedNotes.length) {
+      state.publishedNotes.push({ id: "n_" + Date.now(), text: state.notes.trim(), createdAt: new Date().toLocaleString("ar-IQ") });
+      state.notes = "";
+      saveState();
+    }
+
+    function renderPublishedNotes() {
+      if (!state.publishedNotes || !state.publishedNotes.length) {
+        publishedNotesList.innerHTML = "";
+        return;
+      }
+      publishedNotesList.innerHTML = state.publishedNotes.map((n) => `
+        <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+          <div style="white-space:pre-wrap;word-break:break-word;flex:1;line-height:1.5">${esc(n.text)}</div>
+          ${isPublisher ? `<button class="danger" type="button" style="padding:5px 10px;font-size:.78rem" onclick="deletePublishedNote('${n.id}')">حذف</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function deletePublishedNote(id) {
+      if (!isPublisher) return;
+      state.publishedNotes = state.publishedNotes.filter(n => n.id !== id);
+      saveState();
+      renderPublishedNotes();
+    }
+
+    publishNoteBtn.onclick = () => {
+      const text = notesArea.value.trim();
+      if (!text) return;
+      state.publishedNotes.unshift({
+        id: "n_" + Date.now(),
+        text,
+        createdAt: new Date().toLocaleString("ar-IQ")
+      });
+      notesArea.value = "";
+      state.notes = "";
+      saveState();
+      renderPublishedNotes();
+    };
+
+    document.getElementById("adminClearNotesBtn").onclick = () => {
+      if (!isPublisher) return;
+      state.notes = "";
+      state.publishedNotes = [];
+      notesArea.value = "";
+      saveState();
+      renderPublishedNotes();
+    };
+
+    renderPublishedNotes();
+
+    // أدوات الهيدر
+    document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; renderView(); };
+    document.getElementById("closeViewerBtn").onclick = () => { document.getElementById("viewerBody").innerHTML = ""; activePdfUrls.forEach(u => URL.revokeObjectURL(u)); activePdfUrls.clear(); document.getElementById("viewerModal").classList.remove("show"); };
+    document.getElementById("themeBtn").onclick = () => document.body.classList.toggle("dark");
+    document.getElementById("langBtn").onclick = () => {
+      const en = document.documentElement.lang === "en";
+      document.documentElement.lang = en ? "ar" : "en";
+      document.documentElement.dir = en ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = en ? "EN" : "ع";
+      document.getElementById("notesLabel").textContent = en ? "اكتب ملاحظاتك" : "Write your notes";
+      document.getElementById("publishNoteBtn").textContent = en ? "نشر" : "Publish";
+    };
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    document.getElementById("menuBtn").onclick = () => drawerBackdrop.classList.add("show");
+    document.getElementById("closeDrawerBtn").onclick = () => drawerBackdrop.classList.remove("show");
+    drawerBackdrop.onclick = () => drawerBackdrop.classList.remove("show");
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.onclick = () => {
+        state.typeFilter = btn.dataset.filter;
+        state.currentFolder = null;
+        saveState(); drawerBackdrop.classList.remove("show"); renderView();
+      };
+    });
+
+    function setTypeFilter(filterVal) {
+      state.typeFilter = filterVal;
+      state.currentFolder = null;
+      saveState();
+      renderCustomNavButtons();
+      renderView();
+    }
+
+    function renderCustomNavButtons() {
+      if (!Array.isArray(state.customNavTabs)) state.customNavTabs = [];
+      const wrap = document.getElementById("customNavButtons");
+      if (!wrap) return;
+      wrap.innerHTML = state.customNavTabs.map(t => {
+        const active = state.typeFilter === ("custom:" + t.id);
+        return `<button type="button" onclick="setTypeFilter('custom:${esc(t.id)}');document.getElementById('drawerBackdrop').classList.remove('show')" style="${active ? 'background:var(--accent-soft);border-color:var(--accent);color:var(--accent)' : ''}">${esc(t.name)}</button>`;
+      }).join("");
+    }
+
+    function renderAdminCustomTabs() {
+      if (!Array.isArray(state.customNavTabs)) state.customNavTabs = [];
+      const list = document.getElementById("adminCustomTabsList");
+      if (!list) return;
+      if (!state.customNavTabs.length) {
+        list.innerHTML = `<div class="item-sub">لا توجد خانات إضافية بعد.</div>`;
+        return;
+      }
+      list.innerHTML = state.customNavTabs.map(t => `
+        <div class="admin-row">
+          <span style="font-weight:700">${esc(t.name)}</span>
+          <button class="danger" type="button" onclick="deleteCustomTab('${esc(t.id)}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    const createCustomTabBtn = document.getElementById("createCustomTabBtn");
+    if (createCustomTabBtn) {
+      createCustomTabBtn.onclick = () => {
+        if (!isPublisher) return;
+        const inp = document.getElementById("newCustomTabName");
+        const name = (inp.value || "").trim();
+        if (!name) return;
+        if (!Array.isArray(state.customNavTabs)) state.customNavTabs = [];
+        state.customNavTabs.push({ id: "tab_" + Date.now(), name });
+        inp.value = "";
+        saveState();
+        renderCustomNavButtons();
+        renderAdminCustomTabs();
+      };
+    }
+
+    function deleteCustomTab(tabId) {
+      if (!isPublisher) return;
+      state.customNavTabs = (state.customNavTabs || []).filter(t => t.id !== tabId);
+      state.items = state.items.map(i => i.customTab === tabId ? { ...i, customTab: "" } : i);
+      if (state.typeFilter === "custom:" + tabId) state.typeFilter = "all";
+      saveState();
+      renderCustomNavButtons();
+      renderAdminCustomTabs();
+      renderView();
+    }
+
+    const origRenderAdmin = renderAdmin;
+    renderAdmin = function() {
+      origRenderAdmin();
+      renderAdminCustomTabs();
+    };
+
+    const saveAdminPinBtn = document.getElementById("saveAdminPinBtn");
+    if (saveAdminPinBtn) {
+      saveAdminPinBtn.onclick = () => {
+        if (!isPublisher) return;
+        const inp = document.getElementById("newAdminPinInput");
+        const msg = document.getElementById("adminPinMsg");
+        const nextPin = (inp.value || "").trim();
+        if (nextPin.length < 4) {
+          if (msg) { msg.style.color = "var(--danger)"; msg.textContent = "الرمز يجب أن يكون 4 خانات على الأقل."; }
+          return;
+        }
+        state.adminPin = nextPin;
+        saveState();
+        inp.value = "";
+        if (msg) { msg.style.color = "var(--accent)"; msg.textContent = "تم تحديث رمز الدخول بنجاح."; }
+      };
+    }
+
+    renderCustomNavButtons();
+    renderView();
+  </script>
+  <script>
+    (function () {
+      const BLUE_WHITE_THEMES = [
+        { bg: "#ffffff", card: "#ffffff", text: "#1d4ed8", muted: "#2563eb", accent: "#2563eb", accentSoft: "#eff6ff", border: "#93c5fd" },
+        { bg: "#eff6ff", card: "#ffffff", text: "#1e40af", muted: "#3b82f6", accent: "#1d4ed8", accentSoft: "#dbeafe", border: "#60a5fa" },
+        { bg: "#f8fafc", card: "#ffffff", text: "#0284c7", muted: "#0369a1", accent: "#0ea5e9", accentSoft: "#e0f2fe", border: "#7dd3fc" },
+        { bg: "#e0f2fe", card: "#ffffff", text: "#0f172a", muted: "#0284c7", accent: "#0369a1", accentSoft: "#bae6fd", border: "#38bdf8" }
+      ];
+      let themeIdx = 0;
+
+      function applyBlueWhiteTheme() {
+        if (document.body.classList.contains("dark")) return;
+        const t = BLUE_WHITE_THEMES[themeIdx % BLUE_WHITE_THEMES.length];
+        const root = document.documentElement;
+        root.style.setProperty("--bg", t.bg);
+        root.style.setProperty("--card", t.card);
+        root.style.setProperty("--text", t.text);
+        root.style.setProperty("--muted", t.muted);
+        root.style.setProperty("--accent", t.accent);
+        root.style.setProperty("--accent-soft", t.accentSoft);
+        root.style.setProperty("--border", t.border);
+        themeIdx++;
+      }
+
+      applyBlueWhiteTheme();
+      setInterval(applyBlueWhiteTheme, 2000);
+    })();
+  </script>
+</body>
+</html>
